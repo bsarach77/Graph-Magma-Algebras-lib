@@ -1,0 +1,15 @@
+README.md
+pyproject.toml
+src/graph_magma_algebras/__init__.py
+src/graph_magma_algebras/_sage.py
+src/graph_magma_algebras/algebra.py
+src/graph_magma_algebras/elements.py
+src/graph_magma_algebras/graph.py
+src/graph_magma_algebras/modules.py
+src/graph_magma_algebras/morphisms.py
+src/graph_magma_algebras/utils.py
+src/graph_magma_algebras.egg-info/PKG-INFO
+src/graph_magma_algebras.egg-info/SOURCES.txt
+src/graph_magma_algebras.egg-info/dependency_links.txt
+src/graph_magma_algebras.egg-info/top_level.txt
+tests/test_basic.py
