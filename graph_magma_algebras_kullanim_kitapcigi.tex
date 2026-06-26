@@ -1,0 +1,1049 @@
+
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=2.25cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{DejaVu Serif}
+\setsansfont{DejaVu Sans}
+\setmonofont{DejaVu Sans Mono}
+\usepackage[turkish]{babel}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs,longtable,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!50!black,
+  urlcolor=blue!55!black,
+  citecolor=blue!50!black,
+  pdftitle={Graph Magma Algebras Kütüphanesi Kullanım Kitapçığı},
+  pdfauthor={ChatGPT ve kullanıcı araştırma notları}
+}
+
+\definecolor{gmaBlue}{HTML}{1F4E79}
+\definecolor{gmaLightBlue}{HTML}{EAF2F8}
+\definecolor{gmaGray}{HTML}{F7F7F7}
+\definecolor{gmaDark}{HTML}{202020}
+\definecolor{gmaGreen}{HTML}{276749}
+\definecolor{gmaOrange}{HTML}{9A5B00}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small Graph Magma Algebras}
+\rhead{\small Kullanım Kitapçığı}
+\cfoot{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\titleformat{\section}
+  {\Large\bfseries\sffamily\color{gmaBlue}}
+  {\thesection}{0.7em}{}
+\titleformat{\subsection}
+  {\large\bfseries\sffamily\color{gmaBlue!80!black}}
+  {\thesubsection}{0.7em}{}
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\sffamily\color{gmaDark}}
+  {\thesubsubsection}{0.7em}{}
+
+\lstdefinestyle{gmapython}{
+  language=Python,
+  basicstyle=\ttfamily\small,
+  columns=fullflexible,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{black!20},
+  backgroundcolor=\color{gmaGray},
+  keywordstyle=\bfseries\color{blue!55!black},
+  commentstyle=\itshape\color{green!40!black},
+  stringstyle=\color{orange!60!black},
+  showstringspaces=false,
+  upquote=true,
+  tabsize=4
+}
+\lstdefinestyle{gmabash}{
+  language=bash,
+  basicstyle=\ttfamily\small,
+  columns=fullflexible,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{black!20},
+  backgroundcolor=\color{gmaGray},
+  showstringspaces=false,
+  upquote=true
+}
+\lstset{style=gmapython}
+
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\bsgn}{\operatorname{bsgn}}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\soc}{\operatorname{soc}}
+\newcommand{\topm}{\operatorname{top}}
+
+\newtcolorbox{notebox}[1][]{
+  colback=gmaLightBlue,
+  colframe=gmaBlue!65!black,
+  sharp corners,
+  boxrule=0.7pt,
+  title=#1,
+  fonttitle=\bfseries\sffamily
+}
+
+\newtcolorbox{warnbox}[1][]{
+  colback=orange!7,
+  colframe=gmaOrange,
+  sharp corners,
+  boxrule=0.7pt,
+  title=#1,
+  fonttitle=\bfseries\sffamily
+}
+
+\newtcolorbox{mathbox}[1][]{
+  colback=white,
+  colframe=gmaGreen!75!black,
+  sharp corners,
+  boxrule=0.7pt,
+  title=#1,
+  fonttitle=\bfseries\sffamily
+}
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  \vspace*{2.2cm}
+  {\Huge\bfseries\sffamily\color{gmaBlue} Graph Magma Algebras\\[0.25cm]
+  Kullanım Kitapçığı\par}
+  \vspace{0.8cm}
+  {\Large SageMath tabanlı iki-değerli çizge magma cebirleri kütüphanesi\par}
+  \vspace{1.2cm}
+  \begin{mathbox}[Araştırma pipeline'ı]
+  \[
+    \bsgn(G)
+    \longrightarrow
+    Q_\epsilon^s
+    \longrightarrow
+    \text{finite/tame/wild}
+    \longrightarrow
+    \text{indecomposable family blueprint}.
+  \]
+  \end{mathbox}
+  \vfill
+  {\large v3 repack sürümü için hazırlanmıştır\par}
+  \vspace{0.2cm}
+  {\small Bu kılavuz, \code{graph-magma-algebras-lib-repacked-v3.zip} paketinin API'sine göre düzenlenmiştir.\par}
+  \vspace*{1cm}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\section{Amaç ve kapsam}
+
+Bu kitapçık, \code{graph_magma_algebras} paketinin matematiksel arka planını ve SageMath içinde pratik kullanımını anlatır. Paket, sonlu blok-ayrışımlı iki-değerli çizge magma cebirlerini incelemek için tasarlanmıştır. Temel veri bir blok çizgesidir:
+\[
+G = U_1\oplus \cdots \oplus U_r,\qquad
+U_i\simeq K_p \text{ veya } N_q.
+\]
+Burada \(K_p\) tam blok, \(N_q\) null blok olarak düşünülür.
+
+Kütüphanenin hedefi yalnızca cebirin çarpım tablosunu üretmek değildir. Yeni v3 katmanı, cebiri temsil teorisi açısından şu zincire taşır:
+\[
+G
+\longmapsto
+\bsgn(G)=\epsilon
+\longmapsto
+Q_\epsilon
+\longmapsto
+Q_\epsilon^s
+\longmapsto
+\text{temsil tipi ve modül aileleri}.
+\]
+
+\begin{notebox}[Kısa özet]
+Paket, monoid/graph magma kökenli cebiri pratikte
+\[
+A(G)\cong kQ_\epsilon/J^2
+\]
+şeklinde radical-square-zero quiver cebiri olarak işler. Bu nedenle projektifler, injektifler, Hom-uzayları ve indecomposable modül testleri quiver temsiliyle uyumlu biçimde hesaplanır.
+\end{notebox}
+
+\section{Kurulum}
+
+Paket SageMath gerektirir. Normal Python ortamında \code{pip install sage} beklenen çözüm değildir; SageMath'in kendi Python yorumlayıcısı kullanılmalıdır.
+
+\subsection{Paketin kurulması}
+
+\begin{lstlisting}[style=gmabash]
+unzip graph-magma-algebras-lib-repacked-v3.zip
+cd graph-magma-algebras-lib-repacked
+sage -python -m pip install -e .
+\end{lstlisting}
+
+Testleri çalıştırmak için:
+
+\begin{lstlisting}[style=gmabash]
+sage -python -m pytest
+\end{lstlisting}
+
+\subsection{Temel import}
+
+\begin{lstlisting}
+from sage.all import QQ, GF
+from graph_magma_algebras import GraphMagma, GraphMagmaAlgebra
+\end{lstlisting}
+
+Notebook ile geriye dönük uyumlu eski adlar da korunmuştur:
+
+\begin{lstlisting}
+from graph_magma_algebras import graphMagma, GraphMagmaAlg
+\end{lstlisting}
+
+Yeni kodlarda \code{GraphMagma} ve \code{GraphMagmaAlgebra} adlarının kullanılması önerilir.
+
+\section{Matematiksel model}
+
+\subsection{İki-değerli çizge magması}
+
+Blok verisi
+\[
+[("K",2),("N",3),("K",1)]
+\]
+şu ayrışımı temsil eder:
+\[
+K_2\oplus N_3\oplus K_1.
+\]
+Graph magma çarpımı vertex çiftleri üzerinde iki-değerli biçimde verilir:
+\[
+u\cdot v=
+\begin{cases}
+u, & (u,v)\in E,\\
+v, & (u,v)\notin E.
+\end{cases}
+\]
+Paket bu çarpımı \code{GraphMagma.product_index(left,right)} metodu ile hesaplar.
+
+\subsection{Block signature}
+
+Blok signature tanımı:
+\[
+\epsilon_i =
+\begin{cases}
+p_i-1, & U_i\simeq K_{p_i},\\
+-(q_i-1), & U_i\simeq N_{q_i}.
+\end{cases}
+\]
+Bu sayede blok çizgesi quiver bilgisini tek bir tamsayı dizisine indirger:
+\[
+\epsilon=(\epsilon_1,\ldots,\epsilon_r).
+\]
+
+\begin{mathbox}[Kanonik bloklar]
+Pozitif giriş \(\epsilon_i=e>0\), \(K_{e+1}\) bloğunu; negatif giriş \(\epsilon_i=-e<0\), \(N_{e+1}\) bloğunu; sıfır giriş ise varsayılan olarak \(K_1\) bloğunu üretir.
+\end{mathbox}
+
+\subsection{Quiver sunumu}
+
+Signature'dan ordinary quiver \(Q_\epsilon\) şöyle okunur:
+\[
+\epsilon_i>0
+\quad\Rightarrow\quad
+i\longrightarrow i+1
+\text{ yönünde }\epsilon_i\text{ ok},
+\]
+\[
+\epsilon_i<0
+\quad\Rightarrow\quad
+i+1\longrightarrow i
+\text{ yönünde }|\epsilon_i|\text{ ok}.
+\]
+Cebir
+\[
+A(G)\cong kQ_\epsilon/J^2
+\]
+olarak ele alınır. Burada \(J\), path algebra'nın ok idealidir.
+
+\subsection{Separated quiver ve temsil tipi}
+
+Radical-square-zero cebirlerde temsil tipi separated quiver \(Q_\epsilon^s\) üzerinden okunur. Her ordinary ok
+\[
+s\to t
+\]
+şu separated oka dönüşür:
+\[
+s^+\to t^-.
+\]
+
+Block-line ailede separated quiver bileşenleri signature üzerinde maksimal alternating-sign string'lerden oluşur. Ardışık iki blok ancak
+\[
+\epsilon_i\epsilon_{i+1}<0
+\]
+olduğunda aynı separated component içinde birleşir.
+
+\begin{mathbox}[Uygulanan temsil tipi kriteri]
+Bu aile için v3 paketinde kullanılan pratik kriter:
+\[
+A(G)\text{ finite type}
+\iff
+|\epsilon_i|\leq 1\quad\forall i.
+\]
+\[
+A(G)\text{ tame infinite}
+\iff
+\text{en az bir izole }|\epsilon_i|=2\text{ vardır ve başka wild witness yoktur.}
+\]
+Geri kalan durumlar wild olarak işaretlenir.
+\end{mathbox}
+
+\section{Hızlı başlangıç}
+
+\subsection{Blok verisinden cebir kurma}
+
+\begin{lstlisting}
+from sage.all import QQ
+from graph_magma_algebras import GraphMagma, GraphMagmaAlgebra
+
+G = GraphMagma([("K", 2), ("N", 3), ("K", 2)])
+A = GraphMagmaAlgebra(G, base_ring=QQ)
+
+print(A)
+print(A.dimension())
+print(A.block_signature())
+print(A.quiver_data)
+print(A.radical_square_is_zero())
+\end{lstlisting}
+
+Beklenen matematiksel anlam:
+\[
+G=K_2\oplus N_3\oplus K_2,\qquad
+\bsgn(G)=(1,-2,1).
+\]
+
+\subsection{Signature ve taban cismi ile doğrudan cebir kurma}
+
+\begin{lstlisting}
+from sage.all import QQ, GF
+from graph_magma_algebras import GraphMagmaAlgebra, algebra_from_signature
+
+A = GraphMagmaAlgebra.from_signature((1, -2, 0), base_ring=QQ)
+B = algebra_from_signature((-1, 2), base_ring=GF(5))
+\end{lstlisting}
+
+Burada:
+\[
+(1,-2,0)\longmapsto K_2\oplus N_3\oplus K_1,
+\]
+\[
+(-1,2)\longmapsto N_2\oplus K_3.
+\]
+
+Sıfır signature girişinin \(N_1\) olarak gerçekleştirilmesi istenirse:
+
+\begin{lstlisting}
+A = GraphMagmaAlgebra.from_signature(
+    (0, 2, -1),
+    base_ring=QQ,
+    zero_kind="N",
+)
+\end{lstlisting}
+
+\section{Signature pipeline}
+
+\subsection{Toplu analiz}
+
+\begin{lstlisting}
+from graph_magma_algebras import analyze_signature
+
+analysis = analyze_signature((1, -1, 2))
+print(analysis.as_dict())
+\end{lstlisting}
+
+Bu analiz nesnesi şu bilgileri bir araya getirir:
+\begin{itemize}[nosep]
+  \item signature \(\epsilon\),
+  \item ordinary quiver okları,
+  \item separated quiver,
+  \item separated component'ler,
+  \item finite/tame/wild sınıfı,
+  \item indecomposable family blueprint.
+\end{itemize}
+
+\subsection{Cebir nesnesi üzerinden analiz}
+
+\begin{lstlisting}
+A = GraphMagmaAlgebra.from_signature((1, -1, 2), base_ring=QQ)
+
+print(A.separated_quiver_data())
+print(A.separated_components())
+print(A.representation_type())
+print(A.representation_type_info())
+print(A.analyze_signature().as_dict())
+\end{lstlisting}
+
+\subsection{Doğrudan temsil tipi testi}
+
+\begin{lstlisting}
+from graph_magma_algebras import representation_type_from_signature
+
+print(representation_type_from_signature((1, -1, 1)))  # finite
+print(representation_type_from_signature((2,)))        # tame
+print(representation_type_from_signature((2, -1)))     # wild
+\end{lstlisting}
+
+Bu test, quiver nesnesi inşa etmeden \(O(r)\) zamanda signature üzerinde çalışır.
+
+\begin{warnbox}[Tame sınıfın yorumu]
+Bu block-line ailede tame infinite davranış yalnızca izole Kronecker component'lerden gelir. Paket bunu ``tame'' olarak işaretler; genel tame hereditary sınıflandırmasının tüm karmaşıklığını üretmeye çalışmaz.
+\end{warnbox}
+
+\section{Quiver ve separated quiver nesneleri}
+
+\subsection{Ordinary quiver}
+
+\begin{lstlisting}
+A = GraphMagmaAlgebra.from_signature((2, -1, 0), base_ring=QQ)
+Q = A.quiver_data
+
+print(Q.vertices)
+print(Q.arrows)
+print(Q.as_dict())
+\end{lstlisting}
+
+Örnekte:
+\[
+\epsilon=(2,-1,0).
+\]
+Bu nedenle ordinary quiver'da
+\[
+0\to 1 \text{ yönünde }2\text{ ok},\qquad
+2\to 1 \text{ yönünde }1\text{ ok}
+\]
+bulunur.
+
+\subsection{Separated quiver}
+
+\begin{lstlisting}
+SQ = A.separated_quiver_data()
+
+print(SQ.vertices)
+print(SQ.arrows)
+print(SQ.underlying_edges())
+\end{lstlisting}
+
+Separated vertex'ler \((i,+)\) ve \((i,-)\) biçimindedir. Ordinary ok \(i\to j\), separated quiver'da \((i,+)\to (j,-)\) olur.
+
+\section{Projektif ve injektif modüller}
+
+\subsection{Projektifleri üretme}
+
+\begin{lstlisting}
+P0 = A.indecomposable_projective(0, side="left")
+P1 = A.indecomposable_projective(1, side="left")
+
+print(P0.dimension)
+print(P0.socle_basis())
+print(P0.validate_action())
+\end{lstlisting}
+
+Sağ projektifler:
+
+\begin{lstlisting}
+P1_right = A.indecomposable_projective(1, side="right")
+print(P1_right.right_module)
+\end{lstlisting}
+
+Notebook uyumlu eski ad:
+
+\begin{lstlisting}
+P = A.Indecomposable_Projective(1, side="left")
+\end{lstlisting}
+
+\subsection{İnjektifleri üretme}
+
+\begin{lstlisting}
+I1 = A.indecomposable_injective(1, side="left")
+print(I1.dimension)
+print(I1.validate_action())
+\end{lstlisting}
+
+Notebook uyumlu eski ad:
+
+\begin{lstlisting}
+I = A.Indecomposable_Injective(1, side="left")
+\end{lstlisting}
+
+\subsection{Loewy katmanlarını signature'dan okuma}
+
+v3 sürümündeki verimli katman, projektif ve injektif Loewy verilerini doğrudan signature'dan hesaplar:
+\[
+\rad P_i
+\cong
+S_{i+1}^{\max(\epsilon_i,0)}
+\oplus
+S_{i-1}^{\max(-\epsilon_{i-1},0)}.
+\]
+Dually:
+\[
+I_i/S_i
+\cong
+S_{i-1}^{\max(\epsilon_{i-1},0)}
+\oplus
+S_{i+1}^{\max(-\epsilon_i,0)}.
+\]
+
+Kod:
+
+\begin{lstlisting}
+A = GraphMagmaAlgebra.from_signature((1, -1, 2), base_ring=QQ)
+
+print(A.projective_radical_multiplicities(2))
+print(A.injective_coradical_multiplicities(1))
+
+print(A.projective_layer_table())
+print(A.injective_layer_table())
+\end{lstlisting}
+
+Bu fonksiyonlar lineer cebir hesabı yapmadan signature üzerinde çalışır.
+
+\section{Modül sınıfı}
+
+\subsection{GraphMagmaModule modeli}
+
+Bir \code{GraphMagmaModule}, her vertex üreteci için bir etki matrisi saklar. Sol modüllerde matrisler
+\[
+m\longmapsto g m
+\]
+etkisini, sağ modüllerde ise
+\[
+m\longmapsto m g
+\]
+etkisini temsil eder.
+
+Manuel modül kurmak için:
+
+\begin{lstlisting}
+from graph_magma_algebras import GraphMagmaModule
+from sage.all import matrix
+
+# A over QQ, dimension 2
+actions = {
+    name: matrix(QQ, 2, 2, [[0, 0], [0, 0]])
+    for name in A.vertex_names
+}
+M = GraphMagmaModule(A, actions, right_module=False, validate=True)
+\end{lstlisting}
+
+\subsection{Aksiyon validasyonu}
+
+Modül aksiyonlarının cebir ilişkilerini sağlaması gerekir:
+\[
+A_uA_v=A_{uv}.
+\]
+Bunu test etmek için:
+
+\begin{lstlisting}
+print(M.validate_action())
+\end{lstlisting}
+
+Constructor'da \code{validate=True} verilirse hata erken yakalanır.
+
+\subsection{Socle}
+
+Radical-square-zero durumda socle, Jacobson radical tarafından öldürülen vektörlerden oluşur:
+\[
+\soc M=\{m\in M\mid Jm=0\}.
+\]
+
+\begin{lstlisting}
+soc = M.socle_basis()
+print(soc)
+\end{lstlisting}
+
+\section{Endomorfizma halkası ve indecomposable testi}
+
+\subsection{Doğru kriter}
+
+Sonlu boyutlu cebirler için:
+\[
+M\text{ indecomposable}
+\iff
+\End_A(M)\text{ local}
+\iff
+\End_A(M)\text{ içinde nontrivial idempotent yoktur}.
+\]
+Paketin v3 sürümü bu kriteri varsayılan indecomposability testi olarak kullanır.
+
+\begin{lstlisting}
+print(M.is_indecomposable())
+print(M.is_Indecomposable())  # notebook-compatible alias
+\end{lstlisting}
+
+\subsection{Schurian test}
+
+Daha hızlı ama yalnızca yeterli olan test:
+\[
+\dim_k\End_A(M)=1
+\Rightarrow
+M\text{ indecomposable}.
+\]
+
+\begin{lstlisting}
+print(M.is_schurian())
+\end{lstlisting}
+
+\begin{warnbox}[Önemli]
+\code{is_schurian()} doğru bir indecomposable sertifikası verir; fakat tersi doğru değildir. Bu nedenle sınıflandırma deneylerinde \code{is_indecomposable()} kullanılmalıdır.
+\end{warnbox}
+
+\subsection{Cisim genişlemesi ve absolute indecomposability}
+
+Cebirsel kapalı olmayan temel cisimlerde iki kavram ayrılır:
+\[
+k\text{-indecomposable}
+\quad\text{ve}\quad
+\overline{k}\text{-indecomposable}.
+\]
+Paketin önerdiği kullanım:
+
+\begin{lstlisting}
+# absolute / algebraic-closure oriented test
+M.is_indecomposable(absolute=True)
+
+# finite-field enumeration style test
+M.is_indecomposable(absolute=False)
+\end{lstlisting}
+
+Sonlu cisimlerde nontrivial idempotent aramak için enumerate yöntemi kullanılabilir.
+
+\section{Hom-uzayları ve morfizmalar}
+
+\subsection{Hom bazını hesaplama}
+
+\begin{lstlisting}
+from graph_magma_algebras import GMM_Morph
+
+H = GMM_Morph(M, N)
+print(H.basis)
+print(len(H.basis))
+\end{lstlisting}
+
+Bu şu sistemi çözer:
+\[
+X A_g = B_g X
+\qquad \forall g\in G.
+\]
+Burada \(A_g\) kaynak modüldeki, \(B_g\) hedef modüldeki etki matrisidir.
+
+\subsection{Generic rank testleri}
+
+Eski notebook uyumluluğu için:
+\[
+H.\texttt{embeddings},\quad
+H.\texttt{surjectives},\quad
+H.\texttt{isomorphisms}
+\]
+listeleri korunmuştur; ancak bunlar yalnızca baz morfizmalarını kontrol eder. Bir gömme veya izomorfizma baz elemanlarının lineer kombinasyonu olabilir.
+
+Bu nedenle v3'te şu metodlar kullanılmalıdır:
+
+\begin{lstlisting}
+print(H.has_embedding())
+print(H.has_surjection())
+print(H.has_isomorphism())
+\end{lstlisting}
+
+\begin{notebox}[Pratik kural]
+Varlık soruları için \code{has_embedding()}, \code{has_surjection()} ve \code{has_isomorphism()} kullanın. Sadece baz elemanlarını listeleyen eski attribute'lara sınıflandırma kararı yüklemeyin.
+\end{notebox}
+
+\section{Loewy-two module katmanı}
+
+\subsection{Temel fikir}
+
+Radical-square-zero cebirlerde modül verisi top/radical ayrışımıyla tutulabilir:
+\[
+M=
+\left(
+M/\rad M,\,
+\rad M,\,
+\phi_\alpha
+\right)_{\alpha\in Q_1}.
+\]
+Burada
+\[
+\phi_\alpha:T_{s(\alpha)}\to R_{t(\alpha)}
+\]
+ordinary quiver okuna karşılık gelen lineer haritadır.
+
+v3 paketi bunu \code{LoewyTwoModuleData} sınıfıyla başlatır.
+
+\subsection{Basit modül}
+
+\begin{lstlisting}
+from graph_magma_algebras import LoewyTwoModuleData
+
+L = LoewyTwoModuleData.simple(A, vertex=1)
+M = L.to_graph_magma_module()
+print(M.dimension)
+print(M.validate_action())
+\end{lstlisting}
+
+\subsection{Thin interval modül}
+
+Dynkin \(A\)-tipi separated component'lerde ince interval temsilleri üretmek için:
+
+\begin{lstlisting}
+C = A.separated_components()[0]
+L = LoewyTwoModuleData.from_interval_support(A, C.vertices)
+
+M = L.to_graph_magma_module()
+print(M.validate_action())
+print(M.is_indecomposable())
+\end{lstlisting}
+
+Bu katman ileride uniserial modül üretimi için doğal köprüdür.
+
+\begin{warnbox}[Şimdiki kapsam]
+\code{LoewyTwoModuleData.from_interval_support} özellikle multiplicity-one Dynkin interval durumları için düşünülmüştür. Kronecker regular aileleri ve genel uniserial üretim için sonraki sürümde ayrı constructor'lar eklenmelidir.
+\end{warnbox}
+
+\section{Indecomposable family blueprint}
+
+\subsection{Blueprint üretme}
+
+\begin{lstlisting}
+A = GraphMagmaAlgebra.from_signature((1, -1, 2), base_ring=QQ)
+families = A.indecomposable_family_blueprint()
+
+for f in families:
+    print(f.as_dict())
+\end{lstlisting}
+
+Blueprint tam modül nesneleri üretmek zorunda değildir; ailelerin tipini ve hangi separated component'ten geldiğini açıklayan sembolik descriptor'lar verir.
+
+\subsection{Beklenen family tipleri}
+
+\begin{longtable}{p{0.34\linewidth} p{0.56\linewidth}}
+\toprule
+Family tipi & Anlamı \\
+\midrule
+\code{projective} & Basit veya lokal projektif kaynaklı temel modüller. \\
+\code{separated_interval} & Dynkin \(A_n\) separated component üzerinde thin interval modüller. \\
+\code{kronecker_preprojective} & İzole Kronecker component'in preprojective ailesi. \\
+\code{kronecker_regular} & Kronecker regular band/parametreli aile taslağı. \\
+\code{kronecker_preinjective} & İzole Kronecker component'in preinjective ailesi. \\
+\code{wild_witness} & Tam sınıflandırma denenmez; wild davranışın tanığı verilir. \\
+\bottomrule
+\end{longtable}
+
+\section{Çalışılmış örnekler}
+
+\subsection{Finite type örneği}
+
+\[
+\epsilon=(1,-1,1).
+\]
+
+\begin{lstlisting}
+A = GraphMagmaAlgebra.from_signature((1, -1, 1), base_ring=QQ)
+
+print(A.representation_type())          # finite
+print(A.separated_components())
+print(A.indecomposable_family_blueprint())
+\end{lstlisting}
+
+Bu durumda tüm \(|\epsilon_i|\leq 1\) olduğundan separated component'ler Dynkin \(A\)-tipindedir.
+
+\subsection{Tame Kronecker örneği}
+
+\[
+\epsilon=(2).
+\]
+
+\begin{lstlisting}
+A = GraphMagmaAlgebra.from_signature((2,), base_ring=QQ)
+
+print(A.representation_type())          # tame
+print(A.representation_type_info())
+print(A.indecomposable_family_blueprint())
+\end{lstlisting}
+
+Bu örnekte ordinary quiver:
+\[
+0 \overset{2}{\longrightarrow}1
+\]
+ve separated quiver izole Kronecker component verir.
+
+\subsection{Wild örnek}
+
+\[
+\epsilon=(2,-1).
+\]
+
+\begin{lstlisting}
+A = GraphMagmaAlgebra.from_signature((2, -1), base_ring=QQ)
+
+print(A.representation_type())          # wild
+print(A.representation_type_info())
+print(A.indecomposable_family_blueprint())
+\end{lstlisting}
+
+Burada \(|\epsilon_1|=2\) girişi izole değildir; alternating-sign komşu ile aynı separated component'e bağlanır. Paket bu durumu wild witness olarak işaretler.
+
+\section{API referansı}
+
+\subsection{GraphMagma}
+
+\begin{longtable}{p{0.38\linewidth} p{0.52\linewidth}}
+\toprule
+Metot & Açıklama \\
+\midrule
+\code{GraphMagma(blocks)} & Blok verisinden graph magma kurar. \\
+\code{GraphMagma.from_signature(eps)} & Signature'dan kanonik blok graph üretir. \\
+\code{getGraph()} & Blok graph verisini döndürür. \\
+\code{getGenerators()} & Vertex üreteçlerini döndürür. \\
+\code{get_incidence_matrix()} & Çizge incidence matrix'ini verir. \\
+\code{product_index(i,j)} & Magma çarpımında \(i\cdot j\) sonucunun indeksini verir. \\
+\code{get_multiplication_table()} & Magma çarpım tablosu. \\
+\bottomrule
+\end{longtable}
+
+\subsection{GraphMagmaAlgebra}
+
+\begin{longtable}{p{0.40\linewidth} p{0.50\linewidth}}
+\toprule
+Metot & Açıklama \\
+\midrule
+\code{from_signature(eps, base_ring)} & Signature ve cisimden cebir kurar. \\
+\code{dimension()} & Cebirin \(k\)-boyutu. \\
+\code{basis()} & \(1\) ve vertex tabanından oluşan cebir tabanı. \\
+\code{block_signature()} & \(\bsgn(G)\). \\
+\code{quiver_data} & Ordinary quiver verisi. \\
+\code{separated_quiver_data()} & Separated quiver verisi. \\
+\code{separated_components()} & Separated bağlı bileşenler. \\
+\code{representation_type()} & \code{finite}, \code{tame} veya \code{wild}. \\
+\code{representation_type_info()} & Temsil tipi için tanık/açıklama. \\
+\code{indecomposable_projective(i)} & \(P_i\) üretir. \\
+\code{indecomposable_injective(i)} & \(I_i\) üretir. \\
+\code{projective_layer_table()} & Tüm projektif Loewy katmanları. \\
+\code{injective_layer_table()} & Tüm injektif Loewy katmanları. \\
+\code{indecomposable_family_blueprint()} & Aile descriptor'ları. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Signature fonksiyonları}
+
+\begin{longtable}{p{0.42\linewidth} p{0.48\linewidth}}
+\toprule
+Fonksiyon & Açıklama \\
+\midrule
+\code{block_signature(blocks)} & Blok listesinden signature hesaplar. \\
+\code{blocks_from_signature(eps)} & Signature'dan kanonik blok listesi üretir. \\
+\code{dual_signature(eps)} & Opposite/dual signature. \\
+\code{ordinary_quiver_arrows_from_signature(eps)} & Ordinary quiver okları. \\
+\code{separated_quiver_from_signature(eps)} & Separated quiver. \\
+\code{separated_components_from_signature(eps)} & Separated component'ler. \\
+\code{representation_type_from_signature(eps)} & \(O(r)\) temsil tipi testi. \\
+\code{analyze_signature(eps)} & Tüm pipeline analiz nesnesi. \\
+\bottomrule
+\end{longtable}
+
+\subsection{GraphMagmaModule}
+
+\begin{longtable}{p{0.42\linewidth} p{0.48\linewidth}}
+\toprule
+Metot & Açıklama \\
+\midrule
+\code{validate_action()} & Cebir ilişkilerini kontrol eder. \\
+\code{action_matrix(a)} & Cebir elemanının etki matrisini verir. \\
+\code{act_on(a,v)} & Elemanı vektöre uygular. \\
+\code{dualize()} & Dual modül üretir. \\
+\code{direct_sum(N)} & Direkt toplam. \\
+\code{submodule(basis)} & Altmodül. \\
+\code{socle_basis()} & Socle tabanı. \\
+\code{endomorphism_basis()} & \(\End_A(M)\) bazını hesaplar. \\
+\code{is_schurian()} & \(\dim \End=1\) testi. \\
+\code{is_indecomposable()} & Nontrivial idempotent yokluğu testi. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Hom-space}
+
+\begin{longtable}{p{0.38\linewidth} p{0.52\linewidth}}
+\toprule
+Metot & Açıklama \\
+\midrule
+\code{GMM_Morph(M,N)} & \(\Hom_A(M,N)\) uzayını kurar. \\
+\code{basis} & Hom uzayının lineer bazını verir. \\
+\code{generic_morphism_matrix()} & Genel lineer kombinasyon matrisi. \\
+\code{has_embedding()} & Hom uzayında gömme var mı? \\
+\code{has_surjection()} & Hom uzayında epimorfizma var mı? \\
+\code{has_isomorphism()} & Hom uzayında izomorfizma var mı? \\
+\bottomrule
+\end{longtable}
+
+\section{Verimlilik notları}
+
+\subsection{Signature-first yaklaşım}
+
+Mümkün olduğunda önce signature ile çalışın:
+\[
+\epsilon
+\longrightarrow
+Q_\epsilon^s
+\longrightarrow
+\text{temsil tipi}.
+\]
+Bu yol, gereksiz büyük matrisler kurmadan çok sayıda hipotezi hızlı test eder.
+
+\subsection{Layer table kullanımı}
+
+Projektif/injektif Loewy katmanları için önce:
+
+\begin{lstlisting}
+A.projective_layer_table()
+A.injective_layer_table()
+\end{lstlisting}
+
+fonksiyonlarını kullanın. Bunlar doğrudan signature formülleriyle çalışır. Gerçek modül nesnesi ancak Hom, socle veya explicit action matrix gerektiğinde üretilmelidir.
+
+\subsection{Indecomposable testinde strateji}
+
+\begin{enumerate}[nosep]
+  \item Önce \code{M.is_schurian()} ile hızlı sertifika arayın.
+  \item Schurian değilse \code{M.is_indecomposable()} çalıştırın.
+  \item Parametrik ailelerde idempotent denklemlerini ayrıca kaydedin; bunlar makaledeki determinantal koşulları üretebilir.
+\end{enumerate}
+
+\section{Geliştirici notları}
+
+\subsection{Paket yapısı}
+
+\begin{lstlisting}[style=gmabash]
+graph_magma_algebras/
+  graph.py       # GraphMagma and block data
+  elements.py    # coefficient-vector algebra elements
+  algebra.py     # algebra, projectives, injectives, quiver data
+  modules.py     # modules, End, socle, indecomposability
+  morphisms.py   # Hom-space computation and generic rank tests
+  signature.py   # signatures, separated quivers, representation type
+  loewy.py       # Loewy-two module data
+  utils.py       # coordinate and direct-sum helpers
+\end{lstlisting}
+
+\subsection{Test önerileri}
+
+\begin{lstlisting}[style=gmabash]
+sage -python -m pytest
+\end{lstlisting}
+
+Yeni özellikler eklenirken en az şu durumlar test edilmelidir:
+\begin{itemize}[nosep]
+  \item \(\epsilon=()\), yani alan cebiri;
+  \item \(\epsilon=(1,-1,1)\), finite type;
+  \item \(\epsilon=(2)\), tame Kronecker;
+  \item \(\epsilon=(2,-1)\), wild witness;
+  \item finite field üzerinde idempotent enumeration;
+  \item Hom-space generic isomorphism testi;
+  \item \code{LoewyTwoModuleData.to_graph_magma_module()} sonrası \code{validate_action()}.
+\end{itemize}
+
+\section{Uniserial modül katmanı için hazırlık}
+
+Bir sonraki araştırma/geliştirme aşamasında odak \emph{uniserial module} üretimi olacaksa, en doğal yol \code{LoewyTwoModuleData} katmanını genişletmektir. Radical-square-zero cebirde her non-semisimple indecomposable modülün Loewy length'i en fazla \(2\) olduğundan, uniseriallik şu şekilde okunabilir:
+\[
+0\subset \soc M\subset M
+\]
+zincirinde hem \(\soc M\) hem de \(M/\soc M\) basit olmalıdır. Bu durumda boyut vektörü iki separated vertex üzerinde yoğunlaşır ve tek bir ordinary ok tarafından bağlanır.
+
+\begin{mathbox}[İlk uniserial constructor fikri]
+Bir ok \(\alpha:i\to j\) için uniserial modül:
+\[
+T_i\simeq k,\qquad R_j\simeq k,\qquad \phi_\alpha=\operatorname{id}_k,
+\]
+diğer tüm top/radical bileşenleri sıfır.
+\end{mathbox}
+
+Önerilen ileriki API:
+
+\begin{lstlisting}
+U = LoewyTwoModuleData.uniserial_from_arrow(A, source=i, target=j, occurrence=0)
+M = U.to_graph_magma_module()
+\end{lstlisting}
+
+Çoklu ok durumunda, yani \(|\epsilon_i|>1\), aynı top ve radical basitleri arasında farklı doğrular ortaya çıkar. Bu da özellikle Kronecker regular aileleriyle ilişkilidir:
+\[
+[\lambda:\mu]\in \mathbb P^1(k)
+\]
+parametreli modüller bu katmanın doğal devamıdır.
+
+\section{Sık karşılaşılan hatalar}
+
+\subsection{Normal Python ile import denemek}
+
+Hata:
+\begin{lstlisting}[style=gmabash]
+ImportError: graph_magma_algebras requires SageMath
+\end{lstlisting}
+
+Çözüm:
+\begin{lstlisting}[style=gmabash]
+sage -python
+\end{lstlisting}
+
+\subsection{Yanlış indecomposable testi kullanmak}
+
+\code{is_schurian()} yalnızca hızlı sertifikadır. Sınıflandırma kararlarında:
+\begin{lstlisting}
+M.is_indecomposable()
+\end{lstlisting}
+kullanılmalıdır.
+
+\subsection{Hom baz listelerini yanlış yorumlamak}
+
+\code{H.isomorphisms} yalnızca baz morfizmalarını listeler. Hom uzayında baz elemanlarının lineer kombinasyonu izomorfizma olabilir. Varlık sorusu için:
+\begin{lstlisting}
+H.has_isomorphism()
+\end{lstlisting}
+kullanılmalıdır.
+
+\subsection{Aksiyon validasyonu yapmamak}
+
+Manuel modül kurduktan sonra:
+\begin{lstlisting}
+M.validate_action()
+\end{lstlisting}
+çalıştırılmalıdır.
+
+\section{Kısa kaynakça}
+
+Bu kütüphane temsil teorisinde şu standart çerçeveyle uyumludur:
+\begin{itemize}
+  \item M. Auslander, I. Reiten, S. O. Smalø, \emph{Representation Theory of Artin Algebras}.
+  \item I. Assem, D. Simson, A. Skowroński, \emph{Elements of the Representation Theory of Associative Algebras, Vol. 1}.
+  \item P. Gabriel'in Dynkin quiver'ları ve finite representation type teoremi.
+  \item Radical-square-zero cebirlerde separated quiver kriteri.
+\end{itemize}
+
+\section*{Son söz}
+
+Bu v3 kitapçığında paket artık yalnızca bir hesaplama aracı olarak değil, bir araştırma laboratuvarı olarak ele alınmıştır:
+\[
+\text{signature analizi}
+\quad+\quad
+\text{separated quiver}
+\quad+\quad
+\text{temsil tipi}
+\quad+\quad
+\text{Loewy-two modül üretimi}.
+\]
+Bir sonraki doğal adım, uniserial modül constructor'larını ve Kronecker ailelerini bu yapının üzerine inşa etmektir.
+
+\end{document}

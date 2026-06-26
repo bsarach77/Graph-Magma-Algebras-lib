@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Graph Magma Algebras - Library User Guide</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Highlight.js for code formatting -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/atom-one-dark.min.css">
+    <!-- Marked.js -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+    <!-- MathJax for LaTeX math -->
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --surface-color: #1e293b;
+            --surface-hover: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-color: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.5);
+            --border-color: #334155;
+            --sidebar-width: 320px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            line-height: 1.6;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--surface-color);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            transition: transform 0.3s ease;
+            z-index: 10;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sidebar-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .search-container {
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.75rem 1rem 0.75rem 2.5rem;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .search-input:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+
+        .toc {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+        }
+
+        .toc-item {
+            padding: 0.5rem 0.75rem;
+            margin-bottom: 0.25rem;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: block;
+        }
+
+        .toc-item:hover, .toc-item.active {
+            background-color: var(--surface-hover);
+            color: var(--text-primary);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2rem 4rem;
+            scroll-behavior: smooth;
+        }
+
+        .content-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding-bottom: 4rem;
+        }
+
+        .section-card {
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+            opacity: 1;
+        }
+        
+        .section-card:hover {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .section-card.hidden {
+            display: none;
+        }
+
+        /* Markdown Styles */
+        h1, h2, h3, h4 {
+            color: white;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+        
+        h1 { font-size: 2rem; border-bottom: 2px solid var(--border-color); padding-bottom: 0.5rem; margin-bottom: 2rem;}
+        h2 { font-size: 1.5rem; color: var(--accent-color); margin-top: 1rem;}
+        h3 { font-size: 1.2rem; margin-top: 1.5rem; }
+
+        p { margin-bottom: 1rem; }
+        
+        a { color: var(--accent-color); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+
+        pre {
+            background-color: var(--bg-color) !important;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            overflow-x: auto;
+            margin-bottom: 1rem;
+            border: 1px solid var(--border-color);
+        }
+        
+        code {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.9em;
+            background-color: rgba(0,0,0,0.3);
+            padding: 0.2rem 0.4rem;
+            border-radius: 0.25rem;
+        }
+        
+        pre code {
+            background-color: transparent;
+            padding: 0;
+        }
+
+        ul, ol {
+            margin-left: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        li { margin-bottom: 0.5rem; }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 1rem;
+        }
+        
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        th { background-color: rgba(0,0,0,0.2); color: var(--text-primary); }
+        
+        .highlight-text {
+            background-color: rgba(234, 179, 8, 0.3);
+            color: #fde047;
+            padding: 0 2px;
+            border-radius: 2px;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            display: none;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-color); 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color); 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-secondary); 
+        }
+
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                height: auto;
+                max-height: 40vh;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+            }
+            .main-content {
+                padding: 1.5rem;
+            }
+            .section-card {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-title">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                Graph Magma Help
+            </div>
+            <div class="search-container">
+                <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="text" class="search-input" id="searchInput" placeholder="Search guide... (e.g., Hom space)">
+            </div>
+        </div>
+        <div class="toc" id="toc">
+            <!-- TOC will be generated here -->
+        </div>
+    </div>
+
+    <div class="main-content" id="mainContent">
+        <div class="content-container">
+            <div id="noResults" class="no-results">
+                No results found for the matching section. Please try a different keyword.
+            </div>
+            <div id="sectionsContainer">
+                <!-- Sections will be generated here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- The Markdown Content -->
+    <script id="markdown-content" type="text/markdown">
+# Graph Magma Algebras Library User Guide
+
+This guide explains the basic usage of the `graph_magma_algebras` package. The package has been separated from the `graphMagmaAlgebras.ipynb` research notebook and turned into a callable library within SageMath.
+
+The main purpose of the package is to work with finite block-decomposed bivalent graph magma algebras:
+
+\[
+G = U_1 \oplus \cdots \oplus U_r, \qquad U_i \cong K_p \text{ or } N_q.
+\]
+
+Here `K` stands for complete block, and `N` stands for null block. For example,
+
+```python
+[('K', 2), ('N', 3)]
+```
+
+data represents the graph
+
+\[
+K_2 \oplus N_3
+\]
+
+---
+
+## 1. Installation
+
+The package requires SageMath. It should not be expected to be installed with `pip install sage` in a standard Python environment. Install the package in the Sage Python environment.
+
+```bash
+unzip graph_magma_algebras_lib.zip
+cd graph-magma-algebras-lib
+sage -python -m pip install -e .
+```
+
+To quickly test the installation:
+
+```bash
+sage -python
+```
+
+then:
+
+```python
+from sage.all import QQ
+from graph_magma_algebras import GraphMagma, GraphMagmaAlgebra
+
+G = GraphMagma([('K', 2), ('N', 2)])
+A = GraphMagmaAlgebra(G, base_ring=QQ)
+print(A)
+```
+
+Expected output type:
+
+```text
+GraphMagmaAlgebra([('K', 2), ('N', 2)], dim=5)
+```
+
+---
+
+## 2. Basic Import
+
+New recommended API:
+
+```python
+from sage.all import QQ
+from graph_magma_algebras import GraphMagma, GraphMagmaAlgebra
+```
+
+Backward-compatible old names with the notebook are also preserved:
+
+```python
+from sage.all import QQ
+from graph_magma_algebras import graphMagma, GraphMagmaAlg
+```
+
+These two usages are equivalent:
+
+```python
+G1 = GraphMagma([('K', 2), ('N', 2)])
+A1 = GraphMagmaAlgebra(G1, base_ring=QQ)
+
+G2 = graphMagma([('K', 2), ('N', 2)])
+A2 = GraphMagmaAlg(QQ, G2)
+```
+
+It is more appropriate to use the names `GraphMagma` and `GraphMagmaAlgebra` in new codes.
+
+---
+
+## 3. Creating a Graph Magma
+
+The most fundamental object is the `GraphMagma` class.
+
+```python
+from graph_magma_algebras import GraphMagma
+
+G = GraphMagma([('K', 2), ('N', 3), ('K', 1)])
+print(G)
+```
+
+This represents the following block decomposition:
+
+\[
+K_2 \oplus N_3 \oplus K_1.
+\]
+
+### 3.1. Accessing Graph Data
+
+```python
+print(G.graph)
+print(G.num_blocks)
+print(G.num_vertices)
+```
+
+Example meanings:
+
+- `G.graph`: block list;
+- `G.num_blocks`: number of blocks;
+- `G.num_vertices`: total number of vertices.
+
+### 3.2. Block Indices
+
+```python
+print(G.block_indices(0))       # vertex indices of the 0th block
+print(G.block_indices(1))       # vertex indices of the 1st block
+print(G.representative_index(1)) # representative vertex index of the 1st block
+```
+
+Blocks and vertices are numbered starting from 0 within the library.
+
+### 3.3. Incidence Matrix and Multiplication Table
+
+```python
+print(G.Inc)
+print(G.multiplication_table)
+```
+
+In the bivalent case, the vertex multiplication is calculated according to the following rule:
+
+\[
+u \cdot v =
+\begin{cases}
+u, & (u,v) \in E,\\
+v, & (u,v) \notin E.
+\end{cases}
+\]
+
+In the block normal form, there are arrows from previous blocks to subsequent blocks. Within the same `K` block, all directed arrows exist; within the same `N` block, there are no arrows between different vertices.
+
+---
+
+## 4. Creating the Algebra
+
+A `GraphMagmaAlgebra` is created from a `GraphMagma` object.
+
+```python
+from sage.all import QQ
+from graph_magma_algebras import GraphMagma, GraphMagmaAlgebra
+
+G = GraphMagma([('K', 2), ('N', 3)])
+A = GraphMagmaAlgebra(G, base_ring=QQ)
+
+print(A)
+print(A.dimension())
+```
+
+Here are some basic properties of the algebra:
+
+```python
+print(A.graph)        # [('K', 2), ('N', 3)]
+print(A.base_ring)    # Rational Field
+print(A.basis_names)  # ['1', 'a_0_0', 'a_0_1', ...]
+```
+
+The dimension of the algebra:
+
+\[
+\dim_F A = 1 + |V(G)|.
+\]
+
+So for `K_2 \oplus N_3`, the dimension is `1 + 2 + 3 = 6`.
+
+---
+
+## 5. Working with Generators and Elements
+
+The vertex generators of the algebra can be obtained in two forms.
+
+### 5.1. Flat Generator List
+
+```python
+print(A.gens)
+```
+
+This gives all vertices as a single flat list.
+
+### 5.2. Nested Generator List by Blocks
+
+```python
+print(A.gens_nested)
+```
+
+For example:
+
+```python
+x, y = A.gens_nested[0]      # two vertices of the K_2 block
+z, w, t = A.gens_nested[1]   # three vertices of the N_3 block
+```
+
+### 5.3. Basic Multiplication Examples
+
+```python
+G = GraphMagma([('K', 2), ('N', 2)])
+A = GraphMagmaAlgebra(G, base_ring=QQ)
+
+x, y = A.gens_nested[0]  # K_2 block
+z, w = A.gens_nested[1]  # N_2 block
+
+print(x * y)  # arrow exists in K block; result x
+print(y * x)  # arrow also exists in reverse direction in K block; result y
+print(z * w)  # no arrow in N block; result w
+print(w * z)  # no arrow in N block; result z
+print(x * z)  # previous block goes to subsequent block; result x
+print(z * x)  # no arrow from z to x; result x
+```
+
+As seen in the last two lines, when two vertices from different blocks are multiplied, the vertex in the leftmost/previous block becomes dominant.
+
+### 5.4. Linear Combinations
+
+Algebra elements are represented by coefficient vectors; string parsing is not used.
+
+```python
+a = x - y
+b = A.one() - z
+c = 2*x + 3*w - A.one()
+
+print(a)
+print(b)
+print(c)
+print(a * b)
+```
+
+To get the coordinate vector of an element:
+
+```python
+print(A.coordinate_vector(c))
+```
+
+---
+
+## 6. Local Projective Decomposition
+
+The library directly generates the standard local projective decomposition from the paper:
+
+\[
+A = Au_1 \oplus A(u_2-u_1) \oplus \cdots \oplus A(u_r-u_{r-1}) \oplus A(1-u_r).
+\]
+
+In the code:
+
+```python
+G = GraphMagma([('K', 2), ('N', 3), ('K', 2)])
+A = GraphMagmaAlgebra(G, base_ring=QQ)
+
+print(A.local_decomposition)
+```
+
+The same information can also be retrieved with a method:
+
+```python
+print(A.get_decomposition())
+```
+
+Notebook-compatible old method:
+
+```python
+print(A.getDecomposition())
+```
+
+If there are `r` blocks in the graph, there are `r+1` parts in the local projective decomposition. These parts are indexed from 0 to `r`.
+
+---
+
+## 7. Simple Left and Right Ideals
+
+The simple left and right ideals in the socle/radical part of each local projective component can be calculated.
+
+```python
+G = GraphMagma([('K', 2), ('N', 3), ('K', 2)])
+A = GraphMagmaAlgebra(G, base_ring=QQ)
+
+print(A.simple_left_ideals)
+print(A.simple_right_ideals)
+```
+
+For a specific local projective:
+
+```python
+print(A.get_simple_left_ideals(1))
+print(A.get_simple_right_ideals(1))
+```
+
+Notebook-compatible old names:
+
+```python
+print(A.getSimpleLeftIdeals(1))
+print(A.getSimpleRightIdeals(1))
+```
+
+Here, the index `1` indicates the second local projective in the decomposition.
+
+---
+
+## 8. Indecomposable Projective Modules
+
+Left projective module:
+
+```python
+P = A.indecomposable_projective(1, side='left')
+print(P)
+print(P.dimension)
+```
+
+Right projective module:
+
+```python
+Q = A.indecomposable_projective(1, side='right')
+print(Q)
+print(Q.right_module)
+```
+
+Notebook-compatible usage:
+
+```python
+P_old = A.Indecomposable_Projective(1, side='left')
+Q_old = A.Indecomposable_Projective(1, side='right')
+```
+
+### 8.1. Viewing the Basis of the Projective
+
+```python
+print(A.get_local_projective_basis(1, side='left'))
+print(A.get_local_projective_basis(1, side='right'))
+```
+
+Old name:
+
+```python
+print(A.getLocalProjectiveBasis(1, side='left'))
+```
+
+### 8.2. Getting the Action Matrices
+
+```python
+actions = A.indecomposable_projective(1, side='left', return_actions=True)
+for name, M in actions.items():
+    print(name)
+    print(M)
+```
+
+In this dictionary, there is an action matrix for each vertex generator.
+
+---
+
+## 9. Indecomposable Injective Modules
+
+Injective modules are generated by taking the dual of the projectives on the opposite side.
+
+```python
+I = A.indecomposable_injective(1, side='left')
+print(I)
+print(I.dimension)
+```
+
+Right injective:
+
+```python
+J = A.indecomposable_injective(1, side='right')
+print(J)
+```
+
+Notebook-compatible usage:
+
+```python
+I_old = A.Indecomposable_Injective(1, side='left')
+```
+
+---
+
+## 10. Module Operations
+
+`GraphMagmaModule` represents finite-dimensional left or right modules given by the action matrices of the algebra generators.
+
+### 10.1. Socle Calculation
+
+```python
+P = A.indecomposable_projective(1, side='left')
+soc = P.socle_basis()
+print(soc)
+```
+
+Notebook-compatible method:
+
+```python
+P.get_socle()
+```
+
+In the library, the socle is calculated as the annihilator of the Jacobson radical.
+
+### 10.2. Multiplication Table / Action Table
+
+```python
+P.getMultiplicationTable()
+```
+
+or to get the table as data:
+
+```python
+table = P.getMultiplicationTable(return_table=True)
+```
+
+### 10.3. Dual Module
+
+```python
+D = P.dualize()
+print(D)
+print(D.right_module)
+```
+
+The dual of a left module is a right module, and the dual of a right module is a left module.
+
+### 10.4. Direct Sum
+
+```python
+P0 = A.indecomposable_projective(0, side='left')
+P1 = A.indecomposable_projective(1, side='left')
+S = P0.direct_sum(P1)
+print(S)
+print(S.dimension)
+```
+
+For the direct sum, the two modules must be over the same algebra and on the same side.
+
+### 10.5. Generating a Submodule
+
+A submodule can be generated from vectors in the vector space of a module:
+
+```python
+P = A.indecomposable_projective(1, side='left')
+v = P.basis[0]
+U = P.submodule([v])
+print(U)
+```
+
+---
+
+## 11. Hom Spaces and Morphisms
+
+Homomorphisms between two modules are calculated with `GraphMagmaModuleMorphismSpace`.
+
+```python
+from graph_magma_algebras import GraphMagmaModuleMorphismSpace
+
+P = A.indecomposable_projective(1, side='left')
+Q = A.indecomposable_projective(2, side='left')
+
+H = GraphMagmaModuleMorphismSpace(P, Q)
+print(H.basis)
+print(H.embeddings)
+print(H.surjectives)
+print(H.isomorphisms)
+```
+
+Notebook-compatible short name:
+
+```python
+from graph_magma_algebras import GMM_Morph
+
+H = GMM_Morph(P, Q)
+```
+
+To get the endomorphism basis of a module:
+
+```python
+EndP = P.endomorphism_basis()
+print(EndP)
+```
+
+Old name:
+
+```python
+print(P.getEndoBasis())
+```
+
+---
+
+## 12. Quiver Calculation
+
+Quiver data is calculated directly from the blocks.
+
+```python
+G = GraphMagma([('K', 3), ('N', 2), ('K', 1)])
+A = GraphMagmaAlgebra(G, base_ring=QQ)
+
+print(A.quiver_data)
+print(A.quiver_data.vertices)
+print(A.quiver_data.arrows)
+print(A.quiver_data.as_dict())
+```
+
+In this example:
+
+- `K_3` block gives `2` arrows in the direction `0 -> 1`;
+- `N_2` block gives `1` arrow in the direction `2 -> 1`;
+- `K_1` block gives no arrow contribution.
+
+To access the Sage `DiGraph` object:
+
+```python
+Q = A.quiver
+print(Q)
+```
+
+Using `A.quiver_data` for multiple arrow counts is safer than interpreting the `A.quiver` object directly.
+
+---
+
+## 13. Jacobson Radical and J^2 = 0
+
+To get the basis of the Jacobson radical:
+
+```python
+J = A.jacobson_radical_basis()
+print(J)
+```
+
+Notebook-compatible attribute:
+
+```python
+print(A.Jacobson_radical)
+```
+
+To test if the radical square is zero:
+
+```python
+print(A.radical_square_is_zero())
+```
+
+This value is expected to be `True` for finite bivalent graph magma algebras coming from the block normal form.
+
+---
+
+## 14. Example 1: K_2 \oplus N_2
+
+This small example is suitable to see basic multiplication and quiver information.
+
+```python
+from sage.all import QQ
+from graph_magma_algebras import GraphMagma, GraphMagmaAlgebra
+
+G = GraphMagma([('K', 2), ('N', 2)])
+A = GraphMagmaAlgebra(G, base_ring=QQ)
+
+x, y = A.gens_nested[0]
+z, w = A.gens_nested[1]
+
+print('dimension:', A.dimension())
+print('basis:', A.basis())
+print('x*y:', x*y)
+print('z*w:', z*w)
+print('local decomposition:', A.local_decomposition)
+print('left simples:', A.simple_left_ideals)
+print('right simples:', A.simple_right_ideals)
+print('quiver:', A.quiver_data)
+print('J^2=0:', A.radical_square_is_zero())
+```
+
+---
+
+## 15. Example 2: N_2 \oplus N_2
+
+This example is one of the small but distinctive cases featured in the paper.
+
+```python
+from sage.all import QQ
+from graph_magma_algebras import GraphMagma, GraphMagmaAlgebra
+
+G = GraphMagma([('N', 2), ('N', 2)])
+A = GraphMagmaAlgebra(G, base_ring=QQ)
+
+print(A)
+print('local decomposition:', A.local_decomposition)
+print('quiver:', A.quiver_data)
+
+P0 = A.indecomposable_projective(0, side='right')
+P1 = A.indecomposable_projective(1, side='right')
+P2 = A.indecomposable_projective(2, side='right')
+
+print(P0)
+print(P1)
+print(P2)
+
+print('socle P1:', P1.socle_basis())
+print('socle P2:', P2.socle_basis())
+```
+
+---
+
+## 16. Example 3: Hom Space
+
+```python
+from sage.all import QQ
+from graph_magma_algebras import GraphMagma, GraphMagmaAlgebra, GMM_Morph
+
+G = GraphMagma([('K', 2), ('N', 2)])
+A = GraphMagmaAlgebra(G, base_ring=QQ)
+
+P = A.indecomposable_projective(1, side='left')
+H = GMM_Morph(P, P)
+
+print('Hom dimension:', len(H.basis))
+print('basis morphisms:')
+for f in H.basis:
+    print(f)
+
+print('isomorphisms:', H.isomorphisms)
+```
+
+---
+
+## 17. Example 4: Working over a Finite Field
+
+`QQ` is not fixed in core calculations; basic Sage fields can be used.
+
+```python
+from sage.all import GF
+from graph_magma_algebras import GraphMagma, GraphMagmaAlgebra
+
+F = GF(5)
+G = GraphMagma([('K', 2), ('N', 3)])
+A = GraphMagmaAlgebra(G, base_ring=F)
+
+print(A.base_ring)
+print(A.radical_square_is_zero())
+print(A.quiver_data)
+```
+
+---
+
+## 18. Quick API Summary
+
+### `GraphMagma`
+
+| Usage | Description |
+|---|---|
+| `GraphMagma([('K',2),('N',3)])` | Creates a block-decomposed graph magma. |
+| `G.graph` | Returns the block data. |
+| `G.num_blocks` | Number of blocks. |
+| `G.num_vertices` | Number of vertices. |
+| `G.block_indices(i)` | Vertex indices of the `i`-th block. |
+| `G.representative_index(i)` | Representative vertex index of the `i`-th block. |
+| `G.Inc` | Incidence matrix. |
+| `G.multiplication_table` | Vertex multiplication table. |
+
+### `GraphMagmaAlgebra`
+
+| Usage | Description |
+|---|---|
+| `GraphMagmaAlgebra(G, base_ring=QQ)` | Creates the algebra. |
+| `A.dimension()` | Dimension of the algebra. |
+| `A.basis()` | Basis consisting of `1` and the vertices. |
+| `A.gens` | All vertex generators. |
+| `A.gens_nested` | Vertex generators grouped by blocks. |
+| `A.local_decomposition` | Generators of the local projective decomposition. |
+| `A.get_simple_left_ideals(i)` | Simple left ideals for the `i`-th local projective. |
+| `A.get_simple_right_ideals(i)` | Simple right ideals for the `i`-th local projective. |
+| `A.indecomposable_projective(i, side='left')` | Indecomposable projective module. |
+| `A.indecomposable_injective(i, side='left')` | Indecomposable injective module. |
+| `A.jacobson_radical_basis()` | Basis for the Jacobson radical. |
+| `A.radical_square_is_zero()` | Check for `J^2=0`. |
+| `A.quiver_data` | Quiver data including multiple arrow information. |
+| `A.quiver` | Sage `DiGraph` object. |
+
+### `GraphMagmaModule`
+
+| Usage | Description |
+|---|---|
+| `M.dimension` | Module dimension. |
+| `M.right_module` | Whether it is a right module. |
+| `M.scalar_mults` | Vertex action matrices. |
+| `M.action_matrix(a)` | Action matrix of an algebra element. |
+| `M.act_on(a, v)` | Applies the element `a` to the vector `v`. |
+| `M.socle_basis()` | Basis for the socle. |
+| `M.dualize()` | Dual module. |
+| `M.direct_sum(N)` | Direct sum. |
+| `M.submodule([...])` | Submodule generated by the given vectors. |
+| `M.endomorphism_basis()` | List of basis matrices for the endomorphism space. |
+
+### `GraphMagmaModuleMorphismSpace`
+
+| Usage | Description |
+|---|---|
+| `GraphMagmaModuleMorphismSpace(M,N)` | Computes the space `Hom_A(M,N)`. |
+| `H.basis` | Basis for the Hom space. |
+| `H.embeddings` | Embeddings among the basis morphisms. |
+| `H.surjectives` | Surjectives among the basis morphisms. |
+| `H.isomorphisms` | Isomorphisms among the basis morphisms. |
+| `H.splitting_morphisms()` | Search for splitting morphisms at the basis level. |
+
+---
+
+## 19. Points to Consider
+
+1. The package is intended for SageMath. It will not work in a standard Python environment since Sage objects are not available.
+2. The `GraphMagma` input currently expects the block normal form in the stable API: `('K', p)` and `('N', q)`.
+3. Block, vertex, and projective indices start from 0.
+4. Using `A.quiver_data` for quiver multiple arrows is safer than interpreting the `A.quiver` object directly.
+5. `is_indecomposable_by_endomorphism_rank()` is only a fast and conservative test. If the dimension of the endomorphism space is 1, it certifies indecomposability; if it is larger, it does not automatically mean decomposable.
+6. Parametric module classification and Auslander--Reiten translation are not included in this first stable release.
+
+---
+
+## 20. Typical Workflow
+
+Recommended workflow when studying a research example:
+
+```python
+from sage.all import QQ
+from graph_magma_algebras import GraphMagma, GraphMagmaAlgebra, GMM_Morph
+
+# 1. Define the graph with block data
+G = GraphMagma([('K', 2), ('N', 3), ('K', 2)])
+
+# 2. Build the algebra
+A = GraphMagmaAlgebra(G, base_ring=QQ)
+
+# 3. Check basic structural information
+print(A.dimension())
+print(A.local_decomposition)
+print(A.quiver_data)
+print(A.radical_square_is_zero())
+
+# 4. Generate projectives and injectives
+P1 = A.indecomposable_projective(1, side='left')
+I1 = A.indecomposable_injective(1, side='left')
+
+# 5. Examine the socle and endomorphisms
+print(P1.socle_basis())
+print(P1.endomorphism_basis())
+
+# 6. Calculate the Hom space
+H = GMM_Morph(P1, I1)
+print(len(H.basis))
+```
+
+This workflow is sufficient for experimentally examining the local projective/injective structures in the paper, starting from small examples.
+    </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const rawMarkdown = document.getElementById('markdown-content').textContent.trim();
+            
+            // Fix LaTeX blocks: replace \[ \] with $$ $$ for MathJax
+            let markdown = rawMarkdown.replace(/\\\[/g, '$$$$').replace(/\\\]/g, '$$$$');
+            
+            // Configure marked with highlight.js
+            marked.setOptions({
+                highlight: function(code, lang) {
+                    const language = hljs.getLanguage(lang) ? lang : 'plaintext';
+                    return hljs.highlight(code, { language }).value;
+                },
+                langPrefix: 'hljs language-'
+            });
+
+            // Split markdown into sections by H2 (##)
+            const lines = markdown.split('\n');
+            let sections = [];
+            let currentSection = { id: 'intro', title: 'Introduction', content: '' };
+            
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i];
+                if (line.startsWith('## ')) {
+                    if (currentSection.content.trim() !== '') {
+                        sections.push(currentSection);
+                    }
+                    const title = line.substring(3).trim();
+                    const id = 'sec-' + title.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+                    currentSection = { id, title, content: line + '\n' };
+                } else if (line.startsWith('---')) {
+                    // Ignore horizontal rules for section splitting
+                    currentSection.content += line + '\n';
+                } else {
+                    currentSection.content += line + '\n';
+                }
+            }
+            if (currentSection.content.trim() !== '') {
+                sections.push(currentSection);
+            }
+
+            const tocContainer = document.getElementById('toc');
+            const sectionsContainer = document.getElementById('sectionsContainer');
+
+            // Render sections and TOC
+            sections.forEach(sec => {
+                // Render TOC item
+                const tocItem = document.createElement('a');
+                tocItem.className = 'toc-item';
+                tocItem.href = '#' + sec.id;
+                tocItem.textContent = sec.title;
+                tocItem.dataset.id = sec.id;
+                tocContainer.appendChild(tocItem);
+
+                // Render Section Card
+                const card = document.createElement('div');
+                card.className = 'section-card';
+                card.id = sec.id;
+                card.innerHTML = marked.parse(sec.content);
+                
+                // Save raw text for search
+                card.dataset.rawText = sec.content.toLowerCase();
+                
+                sectionsContainer.appendChild(card);
+            });
+
+            // MathJax rendering
+            if (window.MathJax) {
+                MathJax.typesetPromise();
+            }
+
+            // Search Functionality
+            const searchInput = document.getElementById('searchInput');
+            const noResults = document.getElementById('noResults');
+            
+            searchInput.addEventListener('input', (e) => {
+                const query = e.target.value.toLowerCase().trim();
+                let hasVisible = false;
+
+                document.querySelectorAll('.section-card').forEach(card => {
+                    const text = card.dataset.rawText;
+                    if (text.includes(query)) {
+                        card.classList.remove('hidden');
+                        hasVisible = true;
+                        
+                        // Highlight TOC item
+                        const tocItem = document.querySelector(`.toc-item[data-id="${card.id}"]`);
+                        if (tocItem) tocItem.style.display = 'block';
+                    } else {
+                        card.classList.add('hidden');
+                        
+                        // Hide TOC item
+                        const tocItem = document.querySelector(`.toc-item[data-id="${card.id}"]`);
+                        if (tocItem) tocItem.style.display = 'none';
+                    }
+                });
+
+                if (!hasVisible) {
+                    noResults.style.display = 'block';
+                } else {
+                    noResults.style.display = 'none';
+                }
+            });
+
+            // Active TOC highlighting on scroll
+            const mainContent = document.getElementById('mainContent');
+            const tocItems = document.querySelectorAll('.toc-item');
+            
+            mainContent.addEventListener('scroll', () => {
+                let currentId = '';
+                const cards = document.querySelectorAll('.section-card:not(.hidden)');
+                
+                for (const card of cards) {
+                    const rect = card.getBoundingClientRect();
+                    // If card is in the top half of the screen
+                    if (rect.top <= 150 && rect.bottom >= 150) {
+                        currentId = card.id;
+                        break;
+                    }
+                }
+
+                if (currentId) {
+                    tocItems.forEach(item => {
+                        item.classList.remove('active');
+                        if (item.dataset.id === currentId) {
+                            item.classList.add('active');
+                        }
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
